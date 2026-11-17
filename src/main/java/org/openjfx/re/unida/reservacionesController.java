@@ -35,6 +35,7 @@ import javafx.scene.control.cell.PropertyValueFactory;
 public class reservacionesController {
 
     // Lista compartida en memoria para conservar las reservas durante la sesión
+    private final ReservaDAO reservaDAO = new ReservaDAO();
     private static final ObservableList<Reserva> DATOS_RESERVAS = FXCollections.observableArrayList();
     private static boolean datosInicializados = false;
 
@@ -122,32 +123,8 @@ public class reservacionesController {
         tablaReservas.setPlaceholder(new Label("No hay reuniones programadas actualmente."));
         tablaReservas.setItems(DATOS_RESERVAS);
 
-        // Cargar ejemplos iniciales la primera vez para visualizar el diseño de la tabla
-        if (!datosInicializados) {
-            DATOS_RESERVAS.add(new Reserva(
-                    LocalDate.now().toString(),
-                    "09:00",
-                    "1 hora",
-                    "Sala A (12 pers.)",
-                    "Roberto Valenzuela",
-                    "TechSolutions S.A.",
-                    "Café, Proyector",
-                    "Se requiere adaptador HDMI y pizarrón limpio.",
-                    "Programada"
-            ));
-            DATOS_RESERVAS.add(new Reserva(
-                    LocalDate.now().plusDays(1).toString(),
-                    "11:00",
-                    "2 horas",
-                    "Auditorio (100 pers.)",
-                    "Laura Méndez",
-                    "Grupo Financiero Norte",
-                    "Café, Proyector, Micrófonos, Grabación",
-                    "Conferencia trimestral con 60 invitados.",
-                    "Programada"
-            ));
-            datosInicializados = true;
-        }
+        //carga desde la base de datos
+        DATOS_RESERVAS.setAll(reservaDAO.obtenerTodas());
 
         actualizarContador();
         DATOS_RESERVAS.addListener((ListChangeListener<Reserva>) change -> actualizarContador());
@@ -324,6 +301,19 @@ public class reservacionesController {
                 requerimientosTexto,
                 "Programada"
         );
+
+        //guardar reserva en postgreSQL
+        if (reservaDAO.insertar(nuevaReserva)) {
+            DATOS_RESERVAS.add(nuevaReserva);
+            tablaReservas.getSelectionModel().select(nuevaReserva);
+            limpiarFormulario();
+            mostrarAlerta(Alert.AlertType.INFORMATION, "Reserva registrada",
+                    "¡Reserva guardada en PostgreSQL con éxito para " + host + "!");
+        } else {
+            mostrarAlerta(Alert.AlertType.ERROR, "Error de base de datos",
+                    "No se pudo guardar la reserva en PostgreSQL.");
+        }
+        //guardar en el programa
         DATOS_RESERVAS.add(nuevaReserva);
         tablaReservas.getSelectionModel().select(nuevaReserva);
 
@@ -414,9 +404,12 @@ public class reservacionesController {
 
         Optional<ButtonType> resultado = confirmacion.showAndWait();
         if (resultado.isPresent() && resultado.get() == ButtonType.OK) {
-            seleccionada.setEstado("Cancelada");
-            tablaReservas.refresh();
-            actualizarContador();
+            //actualizar estado en postgreSQL y en el programa
+            if (reservaDAO.actualizarEstado(seleccionada.getId(), "Cancelada")) {
+                seleccionada.setEstado("Cancelada");
+                tablaReservas.refresh();
+                actualizarContador();
+            }
         }
     }
 
@@ -437,7 +430,10 @@ public class reservacionesController {
 
         Optional<ButtonType> resultado = confirmacion.showAndWait();
         if (resultado.isPresent() && resultado.get() == ButtonType.OK) {
-            DATOS_RESERVAS.remove(seleccionada);
+            //eliminar reserva en postgreSQL y en el programa
+            if (reservaDAO.eliminar(seleccionada.getId())) {
+                DATOS_RESERVAS.remove(seleccionada);
+            }
         }
     }
 

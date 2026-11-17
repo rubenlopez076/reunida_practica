@@ -8,6 +8,7 @@ package org.openjfx.re.unida;
  */
 public class Reserva {
 
+    private int id; //llave primaria
     private String fecha;
     private String hora;
     private String duracion;
@@ -18,9 +19,9 @@ public class Reserva {
     private String requerimientos;
     private String estado;
 
-    public Reserva(String fecha, String hora, String duracion, String sala,
-                   String anfitrion, String empresa, String servicios,
-                   String requerimientos, String estado) {
+    //constructor con id
+    public Reserva(int id, String fecha, String hora, String duracion, String sala, String anfitrion, String empresa, String servicios, String requerimientos, String estado) {
+        this.id = id;
         this.fecha = fecha;
         this.hora = hora;
         this.duracion = duracion;
@@ -31,6 +32,25 @@ public class Reserva {
         this.requerimientos = requerimientos;
         this.estado = estado;
     }
+
+    //constructor sin id
+
+
+    public Reserva(String fecha, String hora, String duracion, String sala, String anfitrion, String empresa, String servicios, String requerimientos, String estado) {
+        this.fecha = fecha;
+        this.hora = hora;
+        this.duracion = duracion;
+        this.sala = sala;
+        this.anfitrion = anfitrion;
+        this.empresa = empresa;
+        this.servicios = servicios;
+        this.requerimientos = requerimientos;
+        this.estado = estado;
+    }
+
+    public int getId() {return id;}
+
+    public void setId(int id) {this.id = id;}
 
     public String getFecha() {
         return fecha;
