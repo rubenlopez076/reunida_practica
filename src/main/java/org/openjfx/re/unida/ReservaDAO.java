@@ -7,10 +7,11 @@ import java.util.List;
 public class ReservaDAO {
 
     public boolean insertar(Reserva r) {
-        String sql = "INSERT INTO reservaciones (fecha, hora, duracion, sala, anfitrion, empresa, servicios, requerimentos, estado"
+        String sql = "INSERT INTO reservaciones (fecha, hora, duracion, sala, anfitrion, empresa, servicios, requerimientos, estado) "
                 + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id";
         try (Connection conn = ConexionDB.conectar();
              PreparedStatement ps = conn.prepareStatement(sql)) {
+
             ps.setString(1, r.getFecha());
             ps.setString(2, r.getHora());
             ps.setString(3, r.getDuracion());
@@ -23,14 +24,13 @@ public class ReservaDAO {
 
             ResultSet rs = ps.executeQuery();
             if (rs.next()) {
-                r.setId(rs.getInt("id")); //guarda el id generado por postgreSQL en el objeto de java
+                r.setId(rs.getInt("id")); // Guarda el ID generado por PostgreSQL en el objeto Java
                 return true;
             }
         } catch (SQLException e) {
             e.printStackTrace();
         }
         return false;
-
     }
 
     public List<Reserva> obtenerTodas() {
@@ -39,6 +39,7 @@ public class ReservaDAO {
         try (Connection conn = ConexionDB.conectar();
              Statement st = conn.createStatement();
              ResultSet rs = st.executeQuery(sql)) {
+
             while (rs.next()) {
                 lista.add(new Reserva(
                         rs.getInt("id"),
@@ -84,5 +85,3 @@ public class ReservaDAO {
         }
     }
 }
-
-
