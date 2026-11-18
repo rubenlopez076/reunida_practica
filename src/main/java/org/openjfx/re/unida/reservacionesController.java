@@ -313,15 +313,6 @@ public class reservacionesController {
             mostrarAlerta(Alert.AlertType.ERROR, "Error de base de datos",
                     "No se pudo guardar la reserva en PostgreSQL.");
         }
-        //guardar en el programa
-        DATOS_RESERVAS.add(nuevaReserva);
-        tablaReservas.getSelectionModel().select(nuevaReserva);
-
-        limpiarFormulario();
-
-        mostrarAlerta(Alert.AlertType.INFORMATION, "Reserva registrada",
-                "¡Reserva guardada con éxito para " + host + " en " + sala + "!\n"
-                + "Puedes consultarla en la pestaña 'Reuniones Programadas'.");
     }
 
     @FXML
